@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뼈 해부학 땡시</title>
+<meta name="claude:search" content="A timed written-answer anatomy quiz built from labelled bone figures with the labels removed. A numbered marker points at one structure and the learner types its English name within 20 seconds. Includes a question bank, a wrong-answer bank and a hard-structures list, like a 땡시 practical exam drill.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#10161c);--panel:light-dark(#fff,#18212a);--ink:light-dark(#172033,#e6edf3);--muted:light-dark(#687386,#93a1b2);--line:light-dark(#dfe5ee,#2a3642);--accent:#1b7f85;--soft:light-dark(#edf6f6,#163033);--ok:light-dark(#0f8a5f,#3ccf91);--bad:light-dark(#c53d4a,#ff7581);--warn:light-dark(#8a5b0a,#f1c15b);--stage:light-dark(#eef2f6,#0c1116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 13px;cursor:pointer;font-weight:700;min-height:40px}
+.btn:hover{border-color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+.pill{font-size:13px;border:1px solid var(--line);background:var(--panel);padding:6px 11px;border-radius:999px;color:var(--muted);white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px rgba(32,45,70,.06)}
+.hidden{display:none!important}.muted{color:var(--muted)}.spacer{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sin{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--panel);font-size:13px}.slog{margin:0;max-height:140px;overflow:auto;font:11px/1.5 ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;white-space:pre-wrap}#syncBtn[data-st=error],#syncBtn[data-st=auth]{border-color:var(--bad);color:var(--bad)}#syncBtn[data-st=idle]{border-color:var(--ok)}
+.dlg .card{max-height:92vh;overflow:auto}.dlg .card.wide{width:min(1100px,100%)}.fld{display:grid;gap:4px;font-size:13px;color:var(--muted)}.fld input,.fld textarea{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--panel);font-size:16px;color:inherit;font-family:inherit}.mvbox{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:10px;background:#fff}.mvwrap{position:relative;display:block;width:100%;line-height:0}.mvwrap img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}.mvwrap .mk.drag{pointer-events:auto;cursor:grab;touch-action:none;z-index:2}.mvwrap .mk.drag:active{cursor:grabbing}.mvwrap .mk.drag::before{content:"";position:absolute;inset:-12px;border-radius:50%}
+</style>
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topin{max-width:1480px;margin:auto;padding:10px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:-.02em;margin-right:auto;font-size:17px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--panel);padding:8px 12px;font-weight:700;cursor:pointer;min-height:40px}.seg button.on{background:var(--ink);color:var(--bg)}
+select.pill{min-height:40px;color:var(--ink)}
+.tswitch{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:40px;background:var(--panel)}
+.tswitch input{width:18px;height:18px;accent-color:var(--accent)}
+.tswitch input[type=range]{width:84px;height:auto;cursor:pointer}.tswitch .mkv{min-width:34px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:700px){.top{position:static}.brand{width:100%}}
+.prog{height:4px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+</style>
+<header class="top">
+ <div class="topin">
+  <div class="brand">뼈 땡시</div>
+  <span class="pill" id="counter">0 / 0</span><span class="pill" id="score">Score 0</span><span class="pill" id="bankPill">Bank 0</span>
+  <div class="seg" role="group" aria-label="모드"><button id="mStudy" class="on">Study</button><button id="mExam">Exam</button></div>
+  <select class="pill" id="secSel" aria-label="범위"><option value="all">전체 범위</option></select>
+  <select class="pill" id="countSel" aria-label="문제 수"><option value="10">10문제</option><option value="20" selected>20문제</option><option value="50">50문제</option><option value="all">전체</option></select>
+  <label class="tswitch"><input type="checkbox" id="timerOn" checked> 20초 타이머</label>
+  <label class="tswitch" title="문제 마커(?)와 번호 동그라미 크기"><span>마커 크기</span><input type="range" id="mkSize" min="30" max="120" step="10" value="100" aria-label="마커 크기"><span class="mkv" id="mkVal">100%</span></label>
+  <button class="btn" id="goBank">문제 Bank</button><button class="btn" id="goWrong">오답 Bank</button><button class="btn" id="goHard">어려운 구조</button><button class="btn" id="syncBtn" title="Google Drive 동기화">☁ Drive ○</button><button class="btn primary" id="newTest">새 시험</button>
+ </div>
+ <div class="prog"><i id="progBar"></i></div>
+</header>
+
+<style>
+.app{max-width:1480px;margin:20px auto;padding:0 20px 40px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+.imgp{padding:14px;display:flex;flex-direction:column;min-height:620px}
+.imgbar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:2px 4px 10px;flex-wrap:wrap}
+.src{font-size:13px;color:var(--muted)}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;background:var(--stage);border-radius:14px;overflow:auto;padding:10px}
+.wrap{position:relative;display:inline-block;line-height:0;max-width:100%}
+.wrap img{display:block;max-width:100%;max-height:72vh;height:auto;border-radius:6px;background:#fff}
+.mk{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none}
+.mk.t{width:calc(34px*var(--ms,1));height:calc(34px*var(--ms,1));background:#d7263d;color:#fff;border:calc(3px*var(--ms,1)) solid #fff;display:flex;align-items:center;justify-content:center;font:800 calc(17px*var(--ms,1))/1 system-ui;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.mk.t::after{content:"";position:absolute;inset:calc(-9px*var(--ms,1));border:calc(3px*var(--ms,1)) solid #d7263d;border-radius:50%;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.4)}}
+.mk.o{width:calc(13px*var(--ms,1));height:calc(13px*var(--ms,1));background:rgba(17,24,39,.55);border:calc(2px*var(--ms,1)) solid #fff}
+.mk.n{width:calc(24px*var(--ms,1));height:calc(24px*var(--ms,1));background:#111827;color:#fff;border:calc(2px*var(--ms,1)) solid #fff;display:flex;align-items:center;justify-content:center;font:800 calc(11px*var(--ms,1))/1 system-ui}
+.mk.n.hit{background:#d7263d}
+.vz{cursor:zoom-in}
+.dlg.vw{padding:0;gap:0;align-items:stretch;background:var(--bg);flex-direction:row}
+.vstage{flex:1;min-width:0;position:relative;overflow:hidden;background:var(--stage);touch-action:none;cursor:grab;user-select:none}.vstage.drag{cursor:grabbing}
+.vlayer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.vlayer img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.vlayer .mk{transform:translate(-50%,-50%) scale(calc(1/var(--z,1)))}.vlayer .mk.n.hit{box-shadow:0 0 0 calc(4px*var(--ms,1)) rgba(215,38,61,.35)}
+.vside{width:min(380px,36vw);flex:none;display:flex;flex-direction:column;gap:10px;padding:14px;overflow:hidden;border-left:1px solid var(--line)}
+.vtools{display:flex;gap:8px;align-items:center}.vtools .spacer{flex:1}
+.vlist{padding:6px;overflow:auto;flex:1;min-height:0;display:grid;align-content:start;gap:2px}
+.vi{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer;font-size:15px}.vi:hover{background:var(--soft)}.vi.on{background:var(--soft);outline:2px solid #d7263d}
+.vi .no{background:#111827;color:#fff;border-radius:8px;text-align:center;font-weight:800;padding:5px 0;font-size:13px}
+.vi.off{opacity:.5;text-decoration:line-through}.vi.off .no{background:#9ca3af}
+@media(max-width:760px){.dlg.vw{flex-direction:column}.vside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:42vh}.vstage{min-height:0}}
+.mk.n.off{background:#d1d5db;color:#6b7280;border-color:#f3f4f6;opacity:.85;overflow:visible}.mk.n.off::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:calc(2px*var(--ms,1));background:#6b7280;transform:translateY(-50%)}
+.qp{padding:22px;display:flex;flex-direction:column;gap:14px}
+.qnum{font-size:13px;color:var(--muted)}
+.q{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.timer{height:10px;border-radius:999px;background:var(--line);overflow:hidden}.timer i{display:block;height:100%;width:100%;background:var(--accent);transition:width .25s linear}
+.timer.low i{background:var(--bad)}
+.trow{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.ans{display:flex;gap:8px}.ans input{flex:1;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:18px;background:var(--panel);min-height:52px}
+.ans input:focus{border-color:var(--accent);outline:none}
+.fb{border-radius:14px;padding:14px 16px;border:1px solid var(--line);display:none}
+.fb.show{display:block}.fb.ok{background:color-mix(in srgb,var(--ok) 12%,var(--panel));border-color:var(--ok)}.fb.no{background:color-mix(in srgb,var(--bad) 10%,var(--panel));border-color:var(--bad)}
+.fb h3{margin:0 0 6px;font-size:18px}.fb .big{font-size:20px;font-weight:800}.fb .alt{font-size:13px;color:var(--muted);margin-top:6px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.star{border:1px solid #e3c97a;background:light-dark(#fffaf0,#2a2412);color:var(--warn)}.star.on{background:#f4c542;color:#3b2a00;border-color:#d2ac3a}
+.help{font-size:12px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:12px}
+.res{padding:22px}
+.res .scoreBig{font-size:44px;font-weight:800;letter-spacing:-.03em}
+.rlist{display:grid;gap:10px;margin-top:14px}
+.ritem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;padding:8px;align-items:center}
+.ritem .wrap img{max-height:110px}
+.app.done{grid-template-columns:1fr}.app.done .imgp{display:none}
+.ritem.ok{border-left:5px solid var(--ok)}.ritem.no{border-left:5px solid var(--bad)}
+@media(max-width:980px){.app{grid-template-columns:1fr}.imgp{min-height:auto}.wrap img{max-height:60vh}}
+</style>
+<main class="app" id="quizPage">
+ <section class="card imgp">
+  <div class="imgbar"><span class="src" id="src"></span><label class="tswitch"><input type="checkbox" id="showOthers"> 다른 checklist 구조 표시</label></div>
+  <div class="stage"><div class="wrap" id="wrap"><img id="img" alt="label이 지워진 뼈 그림"><div id="mks"></div></div></div>
+ </section>
+ <section class="card qp" id="qView">
+  <div class="qnum" id="qnum"></div>
+  <div class="q">이 구조가 무엇인지 쓰시오.</div>
+  <div><div class="trow"><span id="tLabel">남은 시간</span><span id="tSec">20</span></div><div class="timer" id="timer"><i id="tBar"></i></div></div>
+  <form class="ans" id="ansForm" autocomplete="off"><input id="ans" placeholder="영어 구조명 입력 후 Enter" spellcheck="false" autocapitalize="off"><button class="btn primary" type="submit">제출</button></form>
+  <div class="fb" id="fb"></div>
+  <div class="nav"><button class="btn" id="prevBtn">이전</button><button class="btn" id="passBtn">모름</button><button class="btn star" id="starBtn">☆ 어려운 구조</button><button class="btn" id="mvBtn" title="이 문제의 번호 동그라미 위치 수정">📍 마커 이동</button><button class="btn" id="edBtn" title="정답 label·한글명·인정 답안 수정 (답을 낸 뒤)">✎ label 수정</button><span class="spacer"></span><button class="btn dark" id="nextBtn">다음 ▶</button></div>
+  <div class="help" id="help"></div>
+ </section>
+ <section class="card res hidden" id="rView">
+  <h2 style="margin:0">시험 결과</h2><div class="scoreBig" id="finalScore"></div><div class="muted" id="finalSub"></div>
+  <div class="nav" style="margin-top:12px"><button class="btn primary" id="againBtn">새 시험</button><button class="btn" id="retryWrong">이번 오답만 다시</button></div>
+  <div class="rlist" id="rlist"></div>
+ </section>
+</main>
+
+<style>
+.page{max-width:1480px;margin:20px auto;padding:0 20px 48px}
+.head{padding:20px;display:grid;gap:14px}
+.hrow{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.hrow h1{margin:0;font-size:28px;letter-spacing:-.03em}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--soft)}.stat b{display:block;font-size:24px}.stat span{font-size:12px;color:var(--muted)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}.ctrl input,.ctrl select{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel);min-height:42px;font-size:16px}.ctrl input{flex:1 1 240px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.bc{padding:12px;display:grid;gap:10px;align-content:start}
+.bc .stage{min-height:200px;padding:6px}.bc .wrap img{max-height:300px}
+.bc h4{margin:0;font-size:14px}.bc .meta{font-size:12px;color:var(--muted)}
+.lab{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:13px;padding:4px 6px;border-radius:8px}
+.lab:hover{background:var(--soft)}.lab .no{font-weight:800;color:var(--muted)}.lab .x{display:flex;gap:4px}
+.mini{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;min-height:30px}
+.mini.on{background:var(--ink);color:var(--bg)}
+.lab.off{opacity:.45;text-decoration:line-through}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:800;min-height:42px}.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.wl{display:grid;gap:10px;margin-top:14px}
+.wi{display:grid;grid-template-columns:28px 150px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px}
+.wi .wrap img{max-height:120px}.wi input{width:20px;height:20px;accent-color:var(--accent)}
+.wi .nm{font-weight:800;font-size:16px}.wi .sub{font-size:12px;color:var(--muted)}
+.hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:14px}
+.hi{padding:12px 14px;display:grid;gap:4px}.hi .nm{font-weight:800;font-size:16px}.hi .sub{font-size:12px;color:var(--muted)}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--bad)}
+.pager{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px}
+.dlg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}.dlg.show{display:flex}
+.dlg .card{width:min(640px,100%);padding:20px;display:grid;gap:10px}.dlg textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);font:13px/1.4 ui-monospace,monospace}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.wi{grid-template-columns:28px 90px minmax(0,1fr)}.wi .act{grid-column:1/-1}.ritem{grid-template-columns:90px minmax(0,1fr)}}
+</style>
+<main class="page hidden" id="bankPage">
+ <section class="card head">
+  <div class="hrow"><div><h1>문제 Bank</h1><div class="muted">Check list 구조가 있는 그림의 label을 지우고, checklist 구조 위치에 번호를 표시했습니다. 번호를 누르면 그 문제만 바로 풀고, ‘제외’로 출제에서 뺄 수 있습니다.</div></div><span class="spacer"></span><button class="btn" id="bankIoBtn">문제 Bank 내보내기/가져오기</button><button class="btn" id="progBtn">진행상황 백업/복원</button><button class="btn primary" data-back>시험으로</button></div>
+  <div class="stats"><div class="stat"><b id="sQ">0</b><span>Questions</span></div><div class="stat"><b id="sI">0</b><span>Images</span></div><div class="stat"><b id="sS">0</b><span>Sections</span></div><div class="stat"><b id="sU">0</b><span>Unique structures</span></div></div>
+  <div class="ctrl"><input type="search" id="bSearch" placeholder="구조명·한글명·자료 검색"><select id="bSec"><option value="all">전체 section</option></select><button class="btn" id="bPlay">보이는 문제로 시험</button></div>
+ </section>
+ <section class="grid" id="bGrid"></section>
+ <div class="pager"><button class="btn" id="bPrev">이전</button><span class="pill" id="bPage"></span><button class="btn" id="bNext">다음</button></div>
+</main>
+
+<main class="page hidden" id="wrongPage">
+ <section class="card head">
+  <div class="hrow"><div><h1 id="wTitle">오답 Bank</h1><div class="muted" id="wNote"></div></div><span class="spacer"></span><button class="btn primary" data-back>시험으로</button></div>
+  <div class="tabs"><button class="tab on" data-wt="study">Study 오답</button><button class="tab" data-wt="exam">Exam 오답</button><button class="tab" data-wt="star">★ 표시 문제</button></div>
+  <div class="selbar"><button class="btn" id="wAll">전체 선택</button><button class="btn" id="wNone">선택 해제</button><span class="pill" id="wCount">0개 선택</span><span class="spacer"></span><button class="btn" id="wClear">이 탭 비우기</button><button class="btn primary" id="wStart">선택 문제 다시 풀기</button></div>
+ </section>
+ <section class="wl" id="wList"></section>
+</main>
+
+<main class="page hidden" id="hardPage">
+ <section class="card head">
+  <div class="hrow"><div><h1>어려운 구조</h1><div class="muted">☆ 버튼으로 직접 표시한 구조와, 2번 이상 틀린 구조가 자동으로 모입니다. 구조 단위로 묶어서 같은 구조가 나온 모든 그림을 함께 다시 풉니다.</div></div><span class="spacer"></span><button class="btn primary" data-back>시험으로</button></div>
+  <div class="selbar"><span class="pill" id="hCount">0개 구조</span><span class="spacer"></span><button class="btn primary" id="hStart">어려운 구조 전체 풀기</button></div>
+ </section>
+ <section class="hl" id="hList"></section>
+</main>
+
+<div class="dlg" id="edlg"><div class="card">
+ <h3 style="margin:0">label 수정</h3>
+ <div class="muted" id="edInfo" style="font-size:13px"></div>
+ <label class="fld">영어 정답 (이 문제의 label)<input id="edA" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+ <label class="fld">한글명<input id="edKo" autocomplete="off"></label>
+ <label class="fld">인정 답안 (한 줄에 하나 — 동의어·철자 변형)<textarea id="edAcc" rows="4" spellcheck="false"></textarea></label>
+ <label class="tswitch" id="edAllRow"><input type="checkbox" id="edAll" checked> <span id="edAllTxt"></span></label>
+ <div class="muted" id="edMsg" style="font-size:13px"></div>
+ <div class="nav"><button class="btn" id="edReset">원래대로</button><span class="spacer"></span><button class="btn" id="edCancel">취소</button><button class="btn primary" id="edSave">저장</button></div>
+</div></div>
+<div class="dlg" id="mvdlg"><div class="card wide">
+ <h3 style="margin:0">마커 위치 수정</h3>
+ <div class="muted" id="mvInfo" style="font-size:13px"></div>
+ <div class="nav"><label class="tswitch"><span>확대</span><input type="range" id="mvZoom" min="100" max="400" step="25" value="100"><span id="mvZv">100%</span></label><label class="tswitch"><input type="checkbox" id="mvOthers"> 다른 마커 표시</label><span class="spacer"></span><span class="muted" id="mvPos" style="font-size:13px"></span></div>
+ <div class="mvbox" id="mvBox"><div class="mvwrap" id="mvWrap"></div></div>
+ <div class="nav"><button class="btn" id="mvReset">원래 위치로</button><span class="spacer"></span><button class="btn" id="mvCancel">취소</button><button class="btn primary" id="mvSave">저장</button></div>
+</div></div>
+<div class="dlg" id="bdlg"><div class="card">
+ <h3 style="margin:0">문제 Bank 내보내기 / 가져오기</h3>
+ <div class="muted" style="font-size:13px">내보내기: 지금의 문제 Bank(수정한 label·인정 답안·마커 위치·제외 설정 반영)를 파일로 저장합니다. CSV는 엑셀에서 열어 label 오타를 한꺼번에 고칠 수 있습니다. 가져오기: 이 앱에서 내보낸 .json/.csv 파일의 내용을 지금 Bank에 적용합니다(오답 기록은 바뀌지 않음).</div>
+ <div class="nav"><button class="btn" id="bxJson">JSON 내보내기</button><button class="btn" id="bxCsv">CSV 내보내기</button><label class="btn" for="bxFile" style="cursor:pointer">파일 가져오기…</label><input type="file" id="bxFile" accept=".json,.csv,text/csv,application/json" hidden></div>
+ <div id="bxPrev" class="muted" style="font-size:13px;line-height:1.6"></div>
+ <div class="nav"><span class="spacer"></span><button class="btn" id="bxClose">닫기</button><button class="btn primary hidden" id="bxApply">적용</button></div>
+</div></div>
+<div class="dlg vw" id="vdlg" role="dialog" aria-modal="true" aria-label="figure 크게 보기">
+ <div class="vstage" id="vStage"><div class="vlayer" id="vLayer"></div></div>
+ <aside class="vside">
+  <div class="vtools"><button class="btn" id="vOut" aria-label="축소">−</button><button class="btn" id="vIn" aria-label="확대">+</button><button class="btn" id="vFit">맞춤</button><span class="muted" id="vPct">100%</span><span class="spacer"></span><button class="btn" id="vClose" aria-label="닫기">✕</button></div>
+  <div class="muted" style="font-size:13px">휠: 확대/축소 · 드래그: 이동 · 더블클릭: 맞춤</div>
+  <div class="muted" id="vTitle" style="font-size:13px"></div>
+  <div class="vlist card" id="vList"></div>
+ </aside>
+</div>
+<div class="dlg" id="sdlg"><div class="card"><h3 style="margin:0">Google Drive 동기화</h3><div id="sBody" style="display:grid;gap:10px"></div><div class="nav"><span class="spacer"></span><button class="btn primary" id="sClose">닫기</button></div></div></div>
+<div class="dlg" id="dlg"><div class="card"><h3 style="margin:0">진행상황 백업/복원</h3><div class="muted" style="font-size:13px">진행상황 = 오답·어려운 구조·제외 설정·수정한 label/마커 위치. 기본적으로 이 브라우저에만 저장되며(☁ Drive로 로그인하면 자동 동기화), 아래 텍스트를 복사해 두었다가 다른 기기에서 붙여넣고 ‘복원’하면 같은 상태로 돌아갑니다. 문제 자체를 파일로 주고받으려면 ‘문제 Bank 내보내기/가져오기’를 쓰세요.</div><textarea id="dlgText" spellcheck="false"></textarea><div class="nav"><button class="btn" id="dlgCopy">복사</button><button class="btn" id="dlgLoad">복원</button><span class="spacer"></span><button class="btn primary" id="dlgClose">닫기</button></div><div class="muted" id="dlgMsg" style="font-size:13px"></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='bone-ttaengsi-v1';
+const SECS=['Skull','Vertebral column','Thorax','Upper limb','Lower limb'];
+const SECKO={'Skull':'머리뼈','Vertebral column':'척추','Thorax':'가슴우리','Upper limb':'팔','Lower limb':'다리'};
+let CARDS=[],Q=[],QMAP={};
+let S={wrong:{},star:{},miss:{},off:{},ov:{},timer:true,mode:'study',sec:'all',count:'20',others:false,ms:1};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};try{window.__boneDirty&&window.__boneDirty()}catch(e){}};
+const norm=s=>s.toLowerCase().replace(/[–—-]/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^the /,'');
+const structKey=q=>q.a;
+const isHard=k=>!!S.star[k]||(S.miss[k]||0)>=2;
+
+let run={list:[],i:0,answers:[],mode:'study',done:false};
+let tick=null,left=20;const TL=20;
+
+function wrapHtml(card,opts={}){
+ const mk=card.marks.map((m,i)=>{
+  if(opts.target===i)return `<div class="mk t" style="left:${m.x*100}%;top:${m.y*100}%">?</div>`;
+  const off=!!S.off[card.id+'#'+i];
+  if(opts.numbers)return `<div class="mk n${opts.hit===i?' hit':''}${off?' off':''}" style="left:${m.x*100}%;top:${m.y*100}%">${i+1}</div>`;
+  if(opts.others)return off?'':`<div class="mk o" style="left:${m.x*100}%;top:${m.y*100}%"></div>`;
+  return '';}).join('');
+ return `<div class="wrap"><img src="${esc(card.img)}" alt="" loading="lazy" width="${card.w}" height="${card.h}">${mk}</div>`;
+}
+
+function pool(){return Q.filter(q=>!S.off[q.id]&&(S.sec==='all'||q.sec===S.sec))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startRun(list,mode){
+ stopTimer();
+ run={list,i:0,answers:new Array(list.length).fill(null),mode:mode||S.mode,done:false};
+ show('quizPage');$('quizPage').classList.remove('done');$('qView').classList.remove('hidden');$('rView').classList.add('hidden');
+ render();
+}
+function newTest(){
+ const p=shuffle(pool());const n=S.count==='all'?p.length:Math.min(p.length,+S.count);
+ startRun(p.slice(0,n));
+}
+
+function render(){
+ const q=run.list[run.i];
+ if(!q){$('qnum').textContent='출제할 문제가 없습니다. 범위나 제외 설정을 확인하세요.';return}
+ const card=QMAP[q.card];
+ $('wrap').innerHTML=`<img id="img" src="${esc(card.img)}" alt="label이 지워진 뼈 그림" width="${card.w}" height="${card.h}">`;paintMarks();
+ $('src').textContent=`${q.sec} · ${card.src} · ${card.id}`;
+ $('qnum').textContent=`${run.mode==='exam'?'Exam':'Study'} · ${run.i+1} / ${run.list.length}`;
+ $('counter').textContent=`${run.i+1} / ${run.list.length}`;
+ $('progBar').style.width=`${(run.i)/run.list.length*100}%`;
+ const correct=run.answers.filter(a=>a&&a.ok).length;$('score').textContent=`Score ${correct}`;
+ const a=run.answers[run.i];
+ $('ans').value=a?a.given:'';$('ans').disabled=!!a;
+ updStar();
+ if(a&&run.mode==='study')showFb(q,a);else{$('fb').className='fb';$('fb').innerHTML=''}
+ $('prevBtn').disabled=run.i===0||run.mode==='exam';
+ $('passBtn').disabled=!!a;$('edBtn').disabled=!a;
+ $('nextBtn').textContent=run.i===run.list.length-1?(run.mode==='exam'?'채점하기':'끝내기'):'다음 ▶';
+ $('help').innerHTML=run.mode==='exam'
+  ?'<b>Exam 땡시</b> — 답을 내면 바로 다음 문제로 넘어갑니다. 정답은 끝나고 한 번에 확인합니다. 시간이 다 되면 오답 처리됩니다.'
+  :'<b>Study</b> — 제출하면 바로 정답과 한글명을 보여줍니다. Enter로 제출, 다시 Enter로 다음 문제.';
+ $('help').innerHTML+='<br>채점: 영어 구조명 철자가 정확해야 정답입니다(대소문자·하이픈·띄어쓰기는 무시). checklist 이름과 그림의 label 이름, 흔히 쓰는 동의어(예: internal acoustic meatus / opening)를 모두 인정합니다.';
+ if(!a){startTimer();setTimeout(()=>{try{$('ans').focus({preventScroll:true})}catch(e){}},30)}else stopTimer(true);
+}
+function paintMarks(){
+ const q=run.list[run.i];if(!q)return;const card=QMAP[q.card];
+ $('wrap').querySelectorAll('.mk').forEach(n=>n.remove());
+ $('wrap').insertAdjacentHTML('beforeend',card.marks.map((m,i)=>i===q.idx?`<div class="mk t" style="left:${m.x*100}%;top:${m.y*100}%">?</div>`:(S.others?`<div class="mk o" style="left:${m.x*100}%;top:${m.y*100}%"></div>`:'')).join(''));
+}
+function updStar(){const q=run.list[run.i];if(!q)return;const on=!!S.star[structKey(q)];$('starBtn').classList.toggle('on',on);$('starBtn').textContent=(on?'★':'☆')+' 어려운 구조'}
+
+function startTimer(from){
+ stopTimer();
+ const box=$('timer');
+ if(!S.timer){box.style.opacity=.35;$('tSec').textContent='끔';$('tBar').style.width='100%';box.classList.remove('low');return}
+ box.style.opacity=1;const start=(typeof from==='number'&&from>0)?Math.min(from,TL):TL;left=start;const t0=Date.now();
+ const upd=()=>{left=Math.max(0,start-(Date.now()-t0)/1000);$('tSec').textContent=Math.ceil(left)+'초';$('tBar').style.width=(left/TL*100)+'%';box.classList.toggle('low',left<=7);if(left<=0){stopTimer();submit(true)}};
+ upd();tick=setInterval(upd,200);
+}
+function stopTimer(freeze){if(tick){clearInterval(tick);tick=null}if(freeze&&!S.timer){$('tSec').textContent='끔'}}
+
+function check(q,given){const g=norm(given);return !!g&&q.acc.some(x=>norm(x)===g)}
+function submit(timeout){
+ const q=run.list[run.i];if(!q||run.answers[run.i])return;
+ const given=$('ans').value.trim();
+ const ok=!timeout&&check(q,given);
+ const a={given,ok,timeout:!!timeout&&!ok};
+ run.answers[run.i]=a;stopTimer(true);
+ const k=structKey(q);
+ if(!ok){S.wrong[q.id]=Object.assign(S.wrong[q.id]||{},{[run.mode]:{given:given||(timeout?'(시간 초과)':'(모름)'),t:Date.now(),n:((S.wrong[q.id]||{})[run.mode]?.n||0)+1}});S.miss[k]=(S.miss[k]||0)+1}
+ save();
+ if(run.mode==='exam'){next();return}
+ $('ans').disabled=true;$('passBtn').disabled=true;$('edBtn').disabled=false;showFb(q,a);
+ const correct=run.answers.filter(x=>x&&x.ok).length;$('score').textContent=`Score ${correct}`;
+ $('nextBtn').focus({preventScroll:true});
+}
+function showFb(q,a){
+ const fb=$('fb');fb.className='fb show '+(a.ok?'ok':'no');
+ const alts=q.acc.filter(x=>norm(x)!==norm(q.a));
+ fb.innerHTML=`<h3>${a.ok?'정답':a.timeout?'시간 초과':'오답'}</h3><div class="big">${esc(q.a)}</div><div>${esc(q.ko)}${q.cl&&norm(q.cl)!==norm(q.a)?` · checklist: ${esc(q.cl)}`:''}</div>${!a.ok&&a.given?`<div class="alt">내 답: ${esc(a.given)}</div>`:''}${alts.length?`<div class="alt">인정 답안: ${alts.map(esc).join(', ')}</div>`:''}${(S.miss[structKey(q)]||0)>=2?`<div class="alt">이 구조를 ${S.miss[structKey(q)]}번 틀려서 어려운 구조에 들어갔습니다.</div>`:''}`;
+}
+function next(){
+ if(run.i<run.list.length-1){run.i++;render()}else finish();
+}
+function renderResList(){
+ $('rlist').innerHTML=run.list.map((q,i)=>{const a=run.answers[i]||{given:'',ok:false};const c=QMAP[q.card];
+  return `<div class="ritem ${a.ok?'ok':'no'}">${wrapHtml(c,{target:q.idx})}<div><b>${esc(q.a)}</b> <span class="muted">${esc(q.ko)}</span><div class="muted" style="font-size:13px">${a.ok?'정답':'내 답: '+esc(a.given||(a.timeout?'(시간 초과)':'(미응답)'))}</div><div class="nav" style="margin-top:6px"><button class="mini" data-edit="${esc(q.id)}">✎ label</button><button class="mini" data-mv="${esc(q.id)}">📍 마커</button></div></div></div>`}).join('');
+}
+function finish(){
+ stopTimer();run.done=true;
+ const n=run.list.length,ok=run.answers.filter(a=>a&&a.ok).length;
+ $('qView').classList.add('hidden');$('rView').classList.remove('hidden');$('quizPage').classList.add('done');
+ $('progBar').style.width='100%';
+ $('finalScore').textContent=`${ok} / ${n}`;
+ $('finalSub').textContent=`정답률 ${n?Math.round(ok/n*100):0}% · 틀린 문제는 오답 Bank(${run.mode==='exam'?'Exam':'Study'})에 저장됐습니다.`;
+ renderResList();
+ $('rView').scrollIntoView({block:'start'});
+}
+
+/* ---------- bank ---------- */
+let bp=0;const PER=12;
+function bankFiltered(){
+ const s=norm($('bSearch').value||''),sec=$('bSec').value;
+ return CARDS.filter(c=>(sec==='all'||c.sec===sec)&&(!s||norm(c.src+' '+c.id+' '+c.marks.map(m=>m.a+' '+m.ko+' '+m.cl).join(' ')).includes(s)||c.marks.some(m=>m.ko.includes($('bSearch').value.trim())&&$('bSearch').value.trim())));
+}
+function renderBank(){
+ const f=bankFiltered();const pages=Math.max(1,Math.ceil(f.length/PER));bp=Math.min(bp,pages-1);
+ $('bGrid').innerHTML=f.slice(bp*PER,bp*PER+PER).map(c=>`<article class="card bc"><div class="stage vz" data-vc="${esc(c.id)}" title="클릭하면 크게 보기">${wrapHtml(c,{numbers:true})}</div><div><h4>${esc(c.sec)} · ${esc(c.src)}</h4><div class="meta">${esc(c.id)} · ${c.marks.length}문제</div></div><div>${c.marks.map((m,i)=>{const id=c.id+'#'+i;return `<div class="lab${S.off[id]?' off':''}"><span class="no">${i+1}</span><span>${esc(m.a)} <span class="muted">${esc(m.ko)}</span></span><span class="x"><button class="mini" data-play="${esc(id)}">풀기</button><button class="mini" data-edit="${esc(id)}" title="label 수정">✎</button><button class="mini" data-mv="${esc(id)}" title="마커 위치 수정">📍</button><button class="mini${S.off[id]?' on':''}" data-off="${esc(id)}">${S.off[id]?'포함':'제외'}</button></span></div>`}).join('')}</div></article>`).join('')||'<p class="muted">검색 결과가 없습니다.</p>';
+ $('bPage').textContent=`${bp+1} / ${pages}`;$('bPrev').disabled=bp===0;$('bNext').disabled=bp>=pages-1;
+}
+
+/* ---------- wrong ---------- */
+let wt='study',wsel=new Set();
+function wrongItems(){
+ if(wt==='star')return Q.filter(q=>S.star[structKey(q)]).map(q=>({q,info:null}));
+ return Object.entries(S.wrong).filter(([id,v])=>v[wt]&&QMAP[id.split('#')[0]]).map(([id,v])=>({q:Q.find(x=>x.id===id),info:v[wt]})).filter(x=>x.q).sort((a,b)=>b.info.t-a.info.t);
+}
+function renderWrong(){
+ const it=wrongItems();
+ $('wTitle').textContent=wt==='star'?'★ 표시 문제':(wt==='exam'?'Exam 오답 Bank':'Study 오답 Bank');
+ $('wNote').textContent=wt==='star'?'어려운 구조로 표시한 구조가 나오는 모든 문제입니다.':'틀렸거나 시간 초과·모름 처리된 문제입니다. 다시 맞혀도 기록은 남으니, 정리할 때 ‘이 탭 비우기’를 쓰세요.';
+ wsel=new Set([...wsel].filter(id=>it.some(x=>x.q.id===id)));
+ $('wList').innerHTML=it.map(({q,info})=>{const c=QMAP[q.card];return `<div class="card wi"><input type="checkbox" data-ws="${esc(q.id)}" ${wsel.has(q.id)?'checked':''} aria-label="선택"><div class="stage vz" style="padding:4px" data-vc="${esc(c.id)}" data-vq="${q.idx}" title="클릭하면 크게 보기">${wrapHtml(c,{target:q.idx})}</div><div><div class="nm">${esc(q.a)} <span class="muted" style="font-weight:600">${esc(q.ko)}</span></div><div class="sub">${esc(q.sec)} · ${esc(c.src)}${info?` · 내 답: ${esc(info.given)} · ${info.n}회 틀림`:''}</div></div><div class="act"><button class="mini" data-play="${esc(q.id)}">풀기</button><button class="mini" data-edit="${esc(q.id)}" title="label 수정">✎</button><button class="mini" data-mv="${esc(q.id)}" title="마커 위치 수정">📍</button></div></div>`}).join('')||'<p class="muted">아직 없습니다.</p>';
+ $('wCount').textContent=`${wsel.size}개 선택`;
+ document.querySelectorAll('[data-wt]').forEach(b=>b.classList.toggle('on',b.dataset.wt===wt));
+ $('wClear').classList.toggle('hidden',wt==='star');
+}
+
+/* ---------- hard ---------- */
+function hardList(){
+ const by={};Q.forEach(q=>{const k=structKey(q);(by[k]=by[k]||{k,ko:q.ko,sec:q.sec,qs:[]}).qs.push(q)});
+ return Object.values(by).filter(x=>isHard(x.k)).sort((a,b)=>(S.miss[b.k]||0)-(S.miss[a.k]||0));
+}
+function renderHard(){
+ const h=hardList();$('hCount').textContent=`${h.length}개 구조 · ${h.reduce((s,x)=>s+x.qs.length,0)}문제`;
+ const max=Math.max(1,...h.map(x=>S.miss[x.k]||0));
+ $('hList').innerHTML=h.map(x=>`<div class="card hi"><div class="nm">${esc(x.k)}</div><div class="sub">${esc(x.ko)} · ${esc(x.sec)} · 그림 ${x.qs.length}개</div><div class="bar"><i style="width:${(S.miss[x.k]||0)/max*100}%"></i></div><div class="sub">틀린 횟수 ${S.miss[x.k]||0}${S.star[x.k]?' · ★ 직접 표시':''}</div><div class="nav"><button class="mini" data-hplay="${esc(x.k)}">이 구조 풀기</button><button class="mini" data-hrm="${esc(x.k)}">목록에서 빼기</button></div></div>`).join('')||'<p class="muted">아직 없습니다. 문제를 풀면서 ☆를 누르거나, 같은 구조를 2번 틀리면 여기에 모입니다.</p>';
+}
+
+function show(id){['quizPage','bankPage','wrongPage','hardPage'].forEach(p=>$(p).classList.toggle('hidden',p!==id));if(id!=='quizPage')stopTimer();if(id==='quizPage'&&run.list.length&&!run.done&&!run.answers[run.i])startTimer();window.scrollTo(0,0)}
+
+/* ---------- editing: marker positions, labels, bank export/import ---------- */
+let ORIG={},QID={};
+function snapOrig(){ORIG={};QID={};Q.forEach(q=>{QID[q.id]=q;const m=QMAP[q.card].marks[q.idx];ORIG[q.id]={x:m.x,y:m.y,a:q.a,acc:q.acc.slice(),ko:q.ko}})}
+function applyOv(){
+ Q.forEach(q=>{
+  const m=QMAP[q.card].marks[q.idx],o=ORIG[q.id];if(!o)return;
+  const e=(S.ov||{})[q.id]||{},p=e.p&&!e.p.r?e.p:null,l=e.l&&!e.l.r?e.l:null;
+  m.x=p?p.x:o.x;m.y=p?p.y:o.y;
+  q.a=l?l.a:o.a;q.ko=l?l.ko:o.ko;q.acc=(l?l.acc:o.acc).slice();
+  m.a=q.a;m.ko=q.ko;m.acc=q.acc;
+ });
+}
+function setOv(id,part,val){S.ov=S.ov||{};(S.ov[id]=S.ov[id]||{})[part]=val}
+const near=(a,b)=>Math.abs(a-b)<.0005;
+function uniqNorm(list){const seen=new Set(),out=[];list.forEach(x=>{x=String(x).trim();const n=norm(x);if(n&&!seen.has(n)){seen.add(n);out.push(x)}});return out}
+function parseAcc(t){return uniqNorm(String(t).split(/\n|\||;/))}
+function migrateNames(map){ /* map: oldName -> newName; move hard-structure records when the old name is no longer used */
+ Object.entries(map).forEach(([o,n])=>{if(o===n||Q.some(q=>q.a===o))return;
+  if(S.star[o]){S.star[n]=1;delete S.star[o]}
+  if(S.miss[o]){S.miss[n]=(S.miss[n]||0)+S.miss[o];delete S.miss[o]}})
+}
+function refreshAfterEdit(){
+ $('sU').textContent=new Set(Q.map(q=>q.a)).size;$('bankPill').textContent=`Bank ${pool().length}`;
+ const vis=id=>!$(id).classList.contains('hidden');
+ if(vis('bankPage'))renderBank();if(vis('wrongPage'))renderWrong();if(vis('hardPage'))renderHard();
+ if(vis('quizPage')){
+  if(run.done)renderResList();
+  else if(run.list.length){paintMarks();const q=run.list[run.i],a=run.answers[run.i];if(a&&run.mode==='study')showFb(q,a);$('edBtn').disabled=!a}
+ }
+}
+/* dialogs (pause the answer timer while one is open) */
+let mpaused=null,mcount=0;
+function modalOpen(id){if(!mcount&&tick){mpaused=left;stopTimer()}mcount++;$(id).classList.add('show')}
+function modalClose(id){
+ if(!$(id).classList.contains('show'))return;$(id).classList.remove('show');mcount=Math.max(0,mcount-1);
+ if(!mcount&&mpaused!=null){const r=mpaused;mpaused=null;if(run.list.length&&!run.done&&!run.answers[run.i]&&!$('quizPage').classList.contains('hidden'))startTimer(r)}
+}
+/* ---- figure viewer ---- */
+let vc=null,vz={s:1,x:0,y:0,s0:1},vsel=-1;const vPts=new Map();let vPan=null,vPinch=0;
+function vFitCalc(){const st=$('vStage');const sw=st.clientWidth,sh=st.clientHeight;vz.s0=Math.min(sw/vc.w,sh/vc.h)||1}
+function vApply(){const L=$('vLayer');L.style.transform=`translate(${vz.x}px,${vz.y}px) scale(${vz.s})`;L.style.setProperty('--z',vz.s);$('vPct').textContent=Math.round(vz.s/vz.s0*100)+'%'}
+function vFit(){if(!vc)return;vFitCalc();const st=$('vStage');vz.s=vz.s0;vz.x=(st.clientWidth-vc.w*vz.s)/2;vz.y=(st.clientHeight-vc.h*vz.s)/2;vApply()}
+function vZoomAt(f,cx,cy){const n=Math.min(vz.s0*12,Math.max(vz.s0*.5,vz.s*f));f=n/vz.s;vz.x=cx-(cx-vz.x)*f;vz.y=cy-(cy-vz.y)*f;vz.s=n;vApply()}
+function vSelect(i,center){vsel=i;document.querySelectorAll('#vList .vi').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));
+ document.querySelectorAll('#vLayer .mk').forEach(e=>e.classList.toggle('hit',+e.dataset.i===i));
+ if(center&&i>=0){const m=vc.marks[i],st=$('vStage');if(vz.s<vz.s0*2)vz.s=vz.s0*2;vz.x=st.clientWidth/2-m.x*vc.w*vz.s;vz.y=st.clientHeight/2-m.y*vc.h*vz.s;vApply()}}
+function openViewer(cid,idx){
+ const c=QMAP[cid];if(!c)return;vc=c;
+ $('vLayer').style.width=c.w+'px';$('vLayer').style.height=c.h+'px';
+ $('vLayer').innerHTML=`<img src="${esc(c.img)}" alt="" width="${c.w}" height="${c.h}">`+c.marks.map((m,i)=>`<div class="mk n${S.off[c.id+'#'+i]?' off':''}" data-i="${i}" style="left:${m.x*100}%;top:${m.y*100}%">${i+1}</div>`).join('');
+ $('vTitle').textContent=`${c.sec} · ${c.src} · ${c.id}`;
+ $('vList').innerHTML=c.marks.map((m,i)=>`<div class="vi${S.off[c.id+'#'+i]?' off':''}" data-i="${i}"><span class="no">${i+1}</span><span>${esc(m.a)} <span class="muted">${esc(m.ko||'')}</span></span></div>`).join('');
+ modalOpen('vdlg');vPts.clear();vFit();vSelect(idx!=null?idx:-1,false);
+ const im=$('vLayer').querySelector('img');if(!im.complete)im.onload=vFit;
+}
+function closeViewer(){modalClose('vdlg');vc=null}
+(()=>{const st=$('vStage');
+ st.addEventListener('wheel',e=>{if(!vc)return;e.preventDefault();const r=st.getBoundingClientRect();vZoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ st.addEventListener('pointerdown',e=>{if(!vc)return;st.setPointerCapture(e.pointerId);vPts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(vPts.size===1){vPan={x:e.clientX,y:e.clientY,tx:vz.x,ty:vz.y};st.classList.add('drag')}else{vPan=null;const [a,b]=[...vPts.values()];vPinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+ st.addEventListener('pointermove',e=>{if(!vPts.has(e.pointerId))return;vPts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(vPts.size>=2){const [a,b]=[...vPts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(vPinch){const r=st.getBoundingClientRect();vZoomAt(d/vPinch,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top)}vPinch=d}
+  else if(vPan){vz.x=vPan.tx+e.clientX-vPan.x;vz.y=vPan.ty+e.clientY-vPan.y;vApply()}});
+ const up=e=>{vPts.delete(e.pointerId);vPinch=0;if(!vPts.size){vPan=null;st.classList.remove('drag')}else if(vPts.size===1){const p=[...vPts.values()][0];vPan={x:p.x,y:p.y,tx:vz.x,ty:vz.y}}};
+ st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+ st.addEventListener('dblclick',()=>vFit());
+ $('vIn').onclick=()=>vZoomAt(1.3,st.clientWidth/2,st.clientHeight/2);$('vOut').onclick=()=>vZoomAt(1/1.3,st.clientWidth/2,st.clientHeight/2);
+ $('vFit').onclick=vFit;$('vClose').onclick=closeViewer;
+ $('vList').addEventListener('click',e=>{const r=e.target.closest('.vi');if(r)vSelect(+r.dataset.i,true)});
+ window.addEventListener('resize',()=>{if(vc){const f=Math.abs(vz.s-vz.s0)<1e-6;vFitCalc();if(f)vFit();else vApply()}});
+ document.addEventListener('click',e=>{const z=e.target.closest('.stage.vz');if(!z||e.target.closest('button'))return;openViewer(z.dataset.vc,z.dataset.vq!=null?+z.dataset.vq:null)});
+})();
+/* ---- label edit ---- */
+let edQ=null;
+function openEdit(id){
+ const q=QID[id];if(!q)return;edQ=q;
+ $('edInfo').textContent=`${q.sec} · ${QMAP[q.card].src} · ${q.id}${q.cl?` · checklist: ${q.cl}`:''}`;
+ $('edA').value=q.a;$('edKo').value=q.ko;$('edAcc').value=q.acc.join('\n');
+ const n=Q.filter(x=>x.a===q.a).length;
+ $('edAllRow').classList.toggle('hidden',n<=1);$('edAll').checked=true;$('edAllTxt').textContent=`같은 이름(“${q.a}”)의 다른 ${n-1}개 문제에도 적용`;
+ $('edMsg').textContent='';modalOpen('edlg');setTimeout(()=>{try{$('edA').focus()}catch(e){}},60);
+}
+$('edSave').onclick=()=>{
+ const q=edQ;if(!q)return;
+ const a=$('edA').value.trim().replace(/\s+/g,' ');if(!a){$('edMsg').textContent='영어 정답은 비울 수 없습니다.';return}
+ const ko=$('edKo').value.trim(),old=q.a;
+ let acc=parseAcc($('edAcc').value);
+ if(acc.join('\n')===q.acc.join('\n'))acc=q.acc.map(x=>norm(x)===norm(old)?a:x);
+ acc=uniqNorm([a,...acc]);
+ const all=!$('edAllRow').classList.contains('hidden')&&$('edAll').checked;
+ const targets=all?Q.filter(x=>x.a===old):[q],t=Date.now();
+ targets.forEach(x=>{
+  const ac=x===q?acc:uniqNorm([a,...x.acc.map(y=>norm(y)===norm(old)?a:y)]);
+  setOv(x.id,'l',{a,ko:ko||x.ko,acc:ac,t});
+ });
+ applyOv();migrateNames({[old]:a});save();modalClose('edlg');refreshAfterEdit();
+};
+$('edReset').onclick=()=>{const q=edQ;if(!q)return;const old=q.a;setOv(q.id,'l',{r:1,t:Date.now()});applyOv();migrateNames({[old]:q.a});save();modalClose('edlg');refreshAfterEdit()};
+$('edCancel').onclick=()=>modalClose('edlg');
+/* ---- marker move ---- */
+let mv=null,dragging=false;
+function openMove(id){
+ const q=QID[id];if(!q)return;const c=QMAP[q.card],m=c.marks[q.idx];mv={q,x:m.x,y:m.y};
+ $('mvZoom').value=100;$('mvWrap').style.width='100%';$('mvZv').textContent='100%';$('mvOthers').checked=false;
+ $('mvInfo').innerHTML=`<b>${esc(q.a)}</b> <span class="muted">${esc(q.ko)}</span> · ${esc(c.src)} · ${esc(q.id)}<br>그림을 누르거나 번호 원을 끌어서 옮기세요. 확대하면 더 정밀하게 맞출 수 있습니다.`;
+ drawMove();modalOpen('mvdlg');$('mvBox').scrollTop=0;$('mvBox').scrollLeft=0;
+}
+function drawMove(){
+ const q=mv.q,c=QMAP[q.card],o=ORIG[q.id];
+ const others=$('mvOthers').checked?c.marks.map((m,i)=>i===q.idx?'':`<div class="mk n" style="left:${m.x*100}%;top:${m.y*100}%">${i+1}</div>`).join(''):'';
+ const ghost=(!near(o.x,mv.x)||!near(o.y,mv.y))?`<div class="mk o" title="원래 위치" style="left:${o.x*100}%;top:${o.y*100}%"></div>`:'';
+ $('mvWrap').innerHTML=`<img src="${esc(c.img)}" alt="" draggable="false">${others}${ghost}<div class="mk n hit drag" id="mvMk" style="left:${mv.x*100}%;top:${mv.y*100}%">${q.idx+1}</div>`;
+ mvPos();
+}
+function mvPos(){$('mvPos').textContent=`x ${mv.x.toFixed(3)} · y ${mv.y.toFixed(3)}`}
+function mvSet(cx,cy){
+ const img=$('mvWrap').querySelector('img');if(!img||!mv)return;const r=img.getBoundingClientRect();
+ mv.x=Math.min(1,Math.max(0,(cx-r.left)/r.width));mv.y=Math.min(1,Math.max(0,(cy-r.top)/r.height));
+ const mk=$('mvMk');mk.style.left=mv.x*100+'%';mk.style.top=mv.y*100+'%';mvPos();
+}
+$('mvWrap').addEventListener('pointerdown',e=>{if(e.target.id==='mvMk'){dragging=true;try{e.target.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()}});
+$('mvWrap').addEventListener('pointermove',e=>{if(dragging)mvSet(e.clientX,e.clientY)});
+['pointerup','pointercancel'].forEach(ev=>$('mvWrap').addEventListener(ev,()=>{dragging=false}));
+$('mvWrap').addEventListener('click',e=>{if(e.target.tagName==='IMG')mvSet(e.clientX,e.clientY)});
+$('mvZoom').oninput=e=>{$('mvWrap').style.width=e.target.value+'%';$('mvZv').textContent=e.target.value+'%'};
+$('mvOthers').onchange=()=>drawMove();
+$('mvReset').onclick=()=>{const o=ORIG[mv.q.id];mv.x=o.x;mv.y=o.y;drawMove()};
+$('mvSave').onclick=()=>{
+ const q=mv.q,o=ORIG[q.id];
+ if(near(o.x,mv.x)&&near(o.y,mv.y))setOv(q.id,'p',{r:1,t:Date.now()});else setOv(q.id,'p',{x:+mv.x.toFixed(4),y:+mv.y.toFixed(4),t:Date.now()});
+ applyOv();save();modalClose('mvdlg');refreshAfterEdit();
+};
+$('mvCancel').onclick=()=>modalClose('mvdlg');
+/* ---- question-bank export / import ---- */
+function bankRows(){return Q.map(q=>{const c=QMAP[q.card],m=c.marks[q.idx];return{id:q.id,section:q.sec,source:c.src,no:q.idx+1,a:q.a,ko:q.ko,acc:q.acc.slice(),x:+m.x.toFixed(4),y:+m.y.toFixed(4),excluded:S.off[q.id]?1:0,cl:q.cl||''}})}
+function dl(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+const ymd=()=>new Date().toISOString().slice(0,10);
+const csvCell=v=>'"'+String(v).replace(/"/g,'""')+'"';
+function parseCsv(t){
+ t=t.replace(/^\ufeff/,'');const first=t.split(/\r?\n/)[0]||'';const D=first.includes(',')?',':first.includes(';')?';':',';
+ const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===D){row.push(f);f=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.length>1||row[0]!=='')rows.push(row);row=[]}
+  else f+=c}
+ row.push(f);if(row.length>1||row[0]!=='')rows.push(row);return rows;
+}
+$('bxJson').onclick=()=>dl(`bone-ttaengsi-bank-${ymd()}.json`,JSON.stringify({schema:'bone-ttaengsi-bank-v1',exportedAt:new Date().toISOString(),questions:bankRows()},null,1),'application/json');
+$('bxCsv').onclick=()=>{const H=['id','section','source','no','label','ko','accepted','x','y','excluded','checklist'];const L=[H.map(csvCell).join(',')];
+ bankRows().forEach(r=>L.push([r.id,r.section,r.source,r.no,r.a,r.ko,r.acc.join(' | '),r.x,r.y,r.excluded,r.cl].map(csvCell).join(',')));
+ dl(`bone-ttaengsi-bank-${ymd()}.csv`,'\ufeff'+L.join('\r\n'),'text/csv;charset=utf-8')};
+let bxPlan=null;
+function planImport(rows){
+ const P={label:[],pos:[],off:[],unknown:0,total:rows.length};
+ rows.forEach(r=>{
+  const q=QID[String(r.id||'').trim()];if(!q){P.unknown++;return}
+  const m=QMAP[q.card].marks[q.idx];
+  const a=String(r.a==null?'':r.a).trim().replace(/\s+/g,' ');
+  if(a){
+   const ko=r.ko==null?q.ko:String(r.ko).trim();
+   let acc=Array.isArray(r.acc)?r.acc:String(r.acc==null?'':r.acc).split(/\s*\|\s*|\n/);acc=uniqNorm([a,...acc]);
+   if(a!==q.a||ko!==q.ko||acc.join('\n')!==uniqNorm([q.a,...q.acc]).join('\n'))P.label.push({q,a,ko,acc});
+  }
+  const x=parseFloat(r.x),y=parseFloat(r.y);
+  if(isFinite(x)&&isFinite(y)&&x>=0&&x<=1&&y>=0&&y<=1&&(!near(x,m.x)||!near(y,m.y)))P.pos.push({q,x,y});
+  if(r.excluded!=null&&r.excluded!==''){const ex=/^(1|true|y|yes|o|x)$/i.test(String(r.excluded).trim());if(ex!==!!S.off[q.id])P.off.push({q,ex})}
+ });
+ return P;
+}
+function showPlan(P,name){
+ bxPlan=P;const n=P.label.length+P.pos.length+P.off.length;
+ let h=`<b>${esc(name)}</b>: ${P.total}개 행 중 label ${P.label.length}개 · 마커 위치 ${P.pos.length}개 · 제외 설정 ${P.off.length}개가 바뀝니다.`;
+ if(P.unknown)h+=`<br>이 Bank에 없는 id ${P.unknown}개는 건너뜁니다.`;
+ if(P.label.length)h+='<br>'+P.label.slice(0,6).map(x=>`${esc(x.q.id)}: ${esc(x.q.a)} → <b>${esc(x.a)}</b>`).join('<br>')+(P.label.length>6?`<br>… 외 ${P.label.length-6}개`:'');
+ $('bxPrev').innerHTML=h+(n?'':'<br>변경 사항이 없습니다.');$('bxApply').classList.toggle('hidden',!n);
+}
+$('bxFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  const text=await f.text();let rows;
+  if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(text)){
+   const j=JSON.parse(text);
+   if(Array.isArray(j.questions))rows=j.questions.map(r=>({id:r.id,a:r.a!=null?r.a:r.label,ko:r.ko,acc:r.acc,x:r.x,y:r.y,excluded:r.excluded}));
+   else if(j.wrong||j.star||j.miss){$('bxPrev').textContent='이 파일은 진행상황 백업입니다. ‘진행상황 백업/복원’에서 복원하세요.';$('bxApply').classList.add('hidden');return}
+   else throw new Error('format');
+  }else{
+   const T=parseCsv(text),H=T[0].map(h=>h.trim().toLowerCase()),ix=n=>H.indexOf(n);
+   if(ix('id')<0)throw new Error('format');
+   const g=(r,...ns)=>{for(const n of ns){const i=ix(n);if(i>=0)return r[i]}return undefined};
+   rows=T.slice(1).map(r=>({id:g(r,'id'),a:g(r,'label','a'),ko:g(r,'ko'),acc:g(r,'accepted','acc'),x:g(r,'x'),y:g(r,'y'),excluded:g(r,'excluded')}));
+  }
+  showPlan(planImport(rows),f.name);
+ }catch(x){bxPlan=null;$('bxPrev').textContent='파일을 읽을 수 없습니다. 이 앱에서 내보낸 .json 또는 .csv 파일인지 확인하세요.';$('bxApply').classList.add('hidden')}
+};
+$('bxApply').onclick=()=>{
+ const P=bxPlan;if(!P)return;const t=Date.now(),ren={};
+ P.label.forEach(x=>{ren[x.q.a]=x.a;setOv(x.q.id,'l',{a:x.a,ko:x.ko,acc:x.acc,t})});
+ P.pos.forEach(x=>{const o=ORIG[x.q.id];if(near(o.x,x.x)&&near(o.y,x.y))setOv(x.q.id,'p',{r:1,t});else setOv(x.q.id,'p',{x:+x.x.toFixed(4),y:+x.y.toFixed(4),t})});
+ P.off.forEach(x=>{if(x.ex)S.off[x.q.id]=1;else delete S.off[x.q.id]});
+ applyOv();migrateNames(ren);save();bxPlan=null;$('bxApply').classList.add('hidden');
+ $('bxPrev').textContent='적용했습니다.';refreshAfterEdit();
+};
+$('bankIoBtn').onclick=()=>{$('bxPrev').textContent='';$('bxApply').classList.add('hidden');bxPlan=null;modalOpen('bdlg')};
+$('bxClose').onclick=()=>modalClose('bdlg');
+$('mvBtn').onclick=()=>{const q=run.list[run.i];if(q)openMove(q.id)};
+$('edBtn').onclick=()=>{const q=run.list[run.i];if(q&&run.answers[run.i])openEdit(q.id)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['edlg','mvdlg','bdlg','vdlg'].forEach(modalClose)});
+
+/* ---------- events ---------- */
+$('ansForm').addEventListener('submit',e=>{e.preventDefault();if(run.answers[run.i]){next();return}submit(false)});
+$('passBtn').onclick=()=>{$('ans').value='';submit(false)};
+$('nextBtn').onclick=()=>{if(!run.answers[run.i]){if(run.mode==='exam'){submit(false);return}}next()};
+$('prevBtn').onclick=()=>{if(run.i>0){run.i--;render()}};
+$('starBtn').onclick=()=>{const q=run.list[run.i];if(!q)return;const k=structKey(q);if(S.star[k])delete S.star[k];else S.star[k]=1;save();updStar()};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!document.querySelector('.dlg.show')&&!$('quizPage').classList.contains('hidden')&&run.answers[run.i]&&document.activeElement!==$('ans')&&!e.target.closest('button')){e.preventDefault();next()}});
+$('mStudy').onclick=()=>{S.mode='study';save();modeUI();newTest()};
+$('mExam').onclick=()=>{S.mode='exam';save();modeUI();newTest()};
+function modeUI(){$('mStudy').classList.toggle('on',S.mode==='study');$('mExam').classList.toggle('on',S.mode==='exam')}
+$('secSel').onchange=e=>{S.sec=e.target.value;save();newTest()};
+$('countSel').onchange=e=>{S.count=e.target.value;save();newTest()};
+$('timerOn').onchange=e=>{S.timer=e.target.checked;save();if(!run.answers[run.i])startTimer();else{$('tSec').textContent=S.timer?'-':'끔'}};
+$('showOthers').onchange=e=>{S.others=e.target.checked;save();render()};
+function applyMs(){const v=Math.min(1.2,Math.max(.3,+S.ms||1));document.documentElement.style.setProperty('--ms',v);$('mkSize').value=Math.round(v*100);$('mkVal').textContent=Math.round(v*100)+'%'}
+$('mkSize').oninput=e=>{S.ms=+e.target.value/100;applyMs()};$('mkSize').onchange=()=>save();
+$('newTest').onclick=newTest;$('againBtn').onclick=newTest;
+$('retryWrong').onclick=()=>{const w=run.list.filter((q,i)=>!(run.answers[i]&&run.answers[i].ok));if(w.length)startRun(shuffle(w),run.mode)};
+$('goBank').onclick=()=>{show('bankPage');renderBank()};
+$('goWrong').onclick=()=>{show('wrongPage');renderWrong()};
+$('goHard').onclick=()=>{show('hardPage');renderHard()};
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{show('quizPage');if(run.list.length&&!run.done)render()});
+$('bSearch').oninput=()=>{bp=0;renderBank()};$('bSec').onchange=()=>{bp=0;renderBank()};
+$('bPrev').onclick=()=>{bp--;renderBank()};$('bNext').onclick=()=>{bp++;renderBank()};
+$('bPlay').onclick=()=>{const ids=new Set(bankFiltered().map(c=>c.id));const l=Q.filter(q=>ids.has(q.card)&&!S.off[q.id]);if(l.length)startRun(shuffle(l))};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.play){const q=Q.find(x=>x.id===b.dataset.play);if(q)startRun([q],'study')}
+ if(b.dataset.off){const id=b.dataset.off;if(S.off[id])delete S.off[id];else S.off[id]=1;save();renderBank();$('bankPill').textContent=`Bank ${pool().length}`}
+ if(b.dataset.wt){wt=b.dataset.wt;wsel.clear();renderWrong()}
+ if(b.dataset.hplay){const l=Q.filter(q=>structKey(q)===b.dataset.hplay);startRun(shuffle(l),'study')}
+ if(b.dataset.edit)openEdit(b.dataset.edit);
+ if(b.dataset.mv)openMove(b.dataset.mv);
+ if(b.dataset.hrm){const k=b.dataset.hrm;delete S.star[k];S.miss[k]=0;save();renderHard()}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.ws){const id=e.target.dataset.ws;e.target.checked?wsel.add(id):wsel.delete(id);$('wCount').textContent=`${wsel.size}개 선택`}});
+$('wAll').onclick=()=>{wrongItems().forEach(x=>wsel.add(x.q.id));renderWrong()};
+$('wNone').onclick=()=>{wsel.clear();renderWrong()};
+$('wStart').onclick=()=>{const l=(wsel.size?[...wsel]:wrongItems().map(x=>x.q.id)).map(id=>Q.find(q=>q.id===id)).filter(Boolean);if(l.length)startRun(shuffle(l))};
+let clearArm=0;$('wClear').onclick=()=>{if(Date.now()-clearArm>3000){clearArm=Date.now();$('wClear').textContent='한 번 더 누르면 비웁니다';setTimeout(()=>$('wClear').textContent='이 탭 비우기',3000);return}Object.keys(S.wrong).forEach(id=>{delete S.wrong[id][wt];if(!Object.keys(S.wrong[id]).length)delete S.wrong[id]});save();$('wClear').textContent='이 탭 비우기';renderWrong()};
+$('hStart').onclick=()=>{const ks=new Set(hardList().map(x=>x.k));const l=Q.filter(q=>ks.has(structKey(q)));if(l.length)startRun(shuffle(l),'study')};
+$('progBtn').onclick=()=>{$('dlgText').value=JSON.stringify({wrong:S.wrong,star:S.star,miss:S.miss,off:S.off,ov:S.ov||{}});$('dlgMsg').textContent='';$('dlg').classList.add('show')};
+$('dlgClose').onclick=()=>$('dlg').classList.remove('show');
+$('dlgCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('dlgText').value);$('dlgMsg').textContent='복사했습니다.'}catch(e){$('dlgText').select();$('dlgMsg').textContent='자동 복사가 막혀 있어 내용을 선택해 두었습니다. 직접 복사하세요.'}};
+$('dlgLoad').onclick=()=>{try{const v=JSON.parse($('dlgText').value);['wrong','star','miss','off','ov'].forEach(k=>{if(v[k]&&typeof v[k]==='object')S[k]=v[k]});applyOv();save();$('dlgMsg').textContent='복원했습니다.';refreshAfterEdit();renderBank()}catch(e){$('dlgMsg').textContent='형식이 올바르지 않습니다.'}};
+
+/* ---------- Google Drive sync (offline-first; Drive appDataFolder; Google Identity Services token flow) ---------- */
+const CFG=window.BONE_CONFIG||{};
+const SCOPE='openid email profile https://www.googleapis.com/auth/drive.appdata';
+const DRIVE='https://www.googleapis.com/drive/v3',UPLOAD='https://www.googleapis.com/upload/drive/v3';
+const SYNC_FILE='bone-ttaengsi-progress.json',META_KEY='bone-ttaengsi-sync-v1',CID_KEY='bone-ttaengsi-clientid-v1';
+const SY={token:null,exp:0,status:'off',msg:'',busy:false,again:false,logs:[],client:null,cb:null,timer:null,poll:null};
+let META={};try{META=JSON.parse(localStorage.getItem(META_KEY)||'{}')||{}}catch(e){}
+const saveMeta=()=>{try{localStorage.setItem(META_KEY,JSON.stringify(META))}catch(e){}};
+const clientId=()=>CFG.GOOGLE_CLIENT_ID||(()=>{try{return localStorage.getItem(CID_KEY)||''}catch(e){return ''}})();
+const prog=()=>({wrong:S.wrong||{},star:S.star||{},miss:S.miss||{},off:S.off||{},ov:S.ov||{}});
+const progHash=()=>JSON.stringify(prog());
+const isEmpty=p=>!Object.keys(p.wrong).length&&!Object.keys(p.star).length&&!Object.values(p.miss).some(v=>v)&&!Object.keys(p.off).length&&!Object.keys(p.ov||{}).length;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+class AuthErr extends Error{}
+function slog(m){SY.logs.unshift(new Date().toLocaleTimeString()+'  '+m);SY.logs.length=Math.min(SY.logs.length,30);paintSync()}
+function setSt(st,msg){SY.status=st;SY.msg=msg||'';paintSync()}
+function paintSync(){
+ const b=$('syncBtn');if(!b)return;
+ const dot={off:'○',idle:'●',syncing:'◐',error:'▲',auth:'▲'}[SY.status]||'○';
+ b.textContent=`☁ Drive ${dot}`;b.title=SY.msg||'Google Drive 동기화';
+ b.dataset.st=SY.status;
+ if(!$('sdlg').classList.contains('show'))return;
+ const cid=clientId(),signed=!!(META.sub&&SY.status!=='off'&&SY.status!=='auth');
+ let h='';
+ if(!cid){h+=`<div class="muted">Google Client ID가 설정되지 않았습니다. README의 설정 방법을 따라 만든 Client ID를 <code>config.js</code>에 넣거나, 테스트용으로 아래에 붙여넣으세요(이 브라우저에만 저장).</div><div class="nav"><input id="sCid" class="sin" placeholder="xxxx.apps.googleusercontent.com"><button class="btn" id="sCidSave">저장</button></div>`}
+ else{
+  h+=`<div><b>${SY.status==='off'?'로그아웃 상태':SY.status==='auth'?'다시 로그인이 필요합니다':SY.status==='error'?'오류':SY.status==='syncing'?'동기화 중…':'동기화됨'}</b>${META.email?` · ${esc(META.email)}`:''}</div>`;
+  h+=`<div class="muted" style="font-size:13px">${esc(SY.msg||'')}${META.last?`<br>마지막 동기화: ${new Date(META.last).toLocaleString()}`:''}</div>`;
+  h+=`<div class="nav">${signed?`<button class="btn primary" id="sNow">지금 동기화</button><button class="btn" id="sOut">로그아웃</button>`:`<button class="btn primary" id="sIn">Google로 로그인</button>`}${(!CFG.GOOGLE_CLIENT_ID)?`<button class="btn" id="sCidClear">Client ID 변경</button>`:''}</div>`;
+ }
+ h+=`<div class="muted" style="font-size:12px">오답·어려운 구조·제외 설정·수정한 label/마커 위치만 Google Drive의 앱 전용 숨김 폴더에 저장됩니다(내 Drive 파일 목록에는 보이지 않음). 이 앱이 만든 파일 외에는 접근하지 않습니다.</div>`;
+ if(SY.logs.length)h+=`<pre class="slog">${esc(SY.logs.join('\n'))}</pre>`;
+ $('sBody').innerHTML=h;
+}
+/* ---- auth ---- */
+async function loadGis(){for(let i=0;i<60;i++){if(window.google&&google.accounts&&google.accounts.oauth2)return true;await sleep(250)}return false}
+async function initGis(){
+ if(SY.client)return true;if(!clientId())return false;if(!(await loadGis()))return false;
+ SY.client=google.accounts.oauth2.initTokenClient({client_id:clientId(),scope:SCOPE,
+  callback:r=>{const cb=SY.cb;if(!cb)return;SY.cb=null;
+   if(r.error)return cb.rej(new AuthErr(r.error_description||r.error));
+   if(!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.appdata'))return cb.rej(new AuthErr('Drive 앱 데이터 권한을 허용해야 동기화할 수 있습니다.'));
+   SY.token=r.access_token;SY.exp=Date.now()+(Number(r.expires_in)||3600)*1000-60000;cb.res()},
+  error_callback:e=>{const cb=SY.cb;if(!cb)return;SY.cb=null;cb.rej(new AuthErr((e&&e.type)||'popup_error'))}});
+ return true;
+}
+function reqToken(prompt){return new Promise((res,rej)=>{
+ if(!SY.client)return rej(new AuthErr('Google 로그인 스크립트를 불러오지 못했습니다.'));
+ const to=setTimeout(()=>{if(SY.cb){SY.cb=null;rej(new AuthErr('로그인 응답 시간 초과'))}},prompt==='none'?20000:120000);
+ SY.cb={res:()=>{clearTimeout(to);res()},rej:e=>{clearTimeout(to);rej(e)}};
+ try{SY.client.requestAccessToken({prompt,hint:META.email||undefined})}catch(e){clearTimeout(to);SY.cb=null;rej(new AuthErr(e.message))}})}
+async function ensureToken(){
+ if(SY.token&&Date.now()<SY.exp)return;
+ if(!(await initGis()))throw new AuthErr('Google 로그인 스크립트를 불러오지 못했습니다. 인터넷 연결을 확인하세요.');
+ try{await reqToken('none')}catch(e){throw new AuthErr('로그인이 만료되었습니다. 다시 로그인해주세요.')}
+}
+async function api(url,opt={},retry=true){
+ await ensureToken();
+ const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+SY.token},opt.headers||{})}));
+ if(r.status===401&&retry){SY.token=null;return api(url,opt,false)}
+ if(r.status===401)throw new AuthErr('인증이 만료되었습니다.');
+ if(!r.ok){let t='';try{t=(await r.json()).error.message}catch(e){}throw new Error(`Drive ${r.status}: ${t||r.statusText}`)}
+ return r;
+}
+async function signIn(){
+ if(!clientId()){paintSync();return}
+ try{
+  setSt('syncing','로그인 중…');
+  if(!(await initGis()))throw new AuthErr('Google 로그인 스크립트를 불러오지 못했습니다.');
+  await reqToken(META.sub?'':'select_account');
+  const u=await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+SY.token}})).json();
+  if(!u.sub)throw new AuthErr('계정 정보를 가져오지 못했습니다.');
+  if(META.sub&&META.sub!==u.sub){
+   if(!confirm(`이 브라우저의 기록은 다른 Google 계정(${META.email||''})과 동기화되던 것입니다.\n\n[확인] 이 브라우저의 로컬 기록을 지우고 ${u.email} 계정의 Drive 데이터로 시작\n[취소] 로그인 취소`)){signOut(true);return}
+   S.wrong={};S.star={};S.miss={};S.off={};S.ov={};rawSave();try{applyOv()}catch(e){}META={};
+  }
+  META.sub=u.sub;META.email=u.email||'';saveMeta();slog('로그인: '+META.email);
+  await runSync('login');startPoll();
+ }catch(e){setSt(e instanceof AuthErr?'auth':'error',e.message||String(e));slog('로그인 실패: '+(e.message||e))}
+}
+function signOut(silent){
+ try{if(SY.token&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(SY.token,()=>{})}catch(e){}
+ SY.token=null;SY.exp=0;if(SY.poll){clearInterval(SY.poll);SY.poll=null}
+ setSt('off','로그아웃되었습니다. 로컬 기록은 그대로 남아 있습니다.');if(!silent)slog('로그아웃');
+}
+/* ---- merge & apply ---- */
+function mergeOv(a,b){const o={};for(const id of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[id]||{},y=b[id]||{},e={};for(const k of['p','l']){const u=x[k],v=y[k],w=!u?v:!v?u:((v.t||0)>(u.t||0)?v:u);if(w)e[k]=w}o[id]=e}return o}
+function mergeProg(a,b){
+ const out={wrong:{},star:Object.assign({},a.star,b.star),miss:{},off:Object.assign({},a.off,b.off),ov:mergeOv(a.ov||{},b.ov||{})};
+ for(const id of new Set([...Object.keys(a.wrong),...Object.keys(b.wrong)])){
+  const x=a.wrong[id]||{},y=b.wrong[id]||{},o={};
+  for(const m of new Set([...Object.keys(x),...Object.keys(y)])){const p=x[m],q=y[m];o[m]=!p?q:!q?p:((q.t||0)>(p.t||0)?Object.assign({},q,{n:Math.max(p.n||0,q.n||0)}):Object.assign({},p,{n:Math.max(p.n||0,q.n||0)}))}
+  out.wrong[id]=o}
+ for(const k of new Set([...Object.keys(a.miss),...Object.keys(b.miss)]))out.miss[k]=Math.max(a.miss[k]||0,b.miss[k]||0);
+ return out;
+}
+function rawSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function applyProg(p){
+ S.wrong=p.wrong||{};S.star=p.star||{};S.miss=p.miss||{};S.off=p.off||{};S.ov=p.ov||{};rawSave();
+ try{applyOv();refreshAfterEdit();renderBank();renderWrong();renderHard()}catch(e){}
+}
+/* ---- Drive file ---- */
+async function findFile(){
+ const q=encodeURIComponent(`name='${SYNC_FILE}' and trashed=false`);
+ const r=await api(`${DRIVE}/files?spaces=appDataFolder&q=${q}&orderBy=modifiedTime desc&pageSize=5&fields=files(id,name,modifiedTime)`);
+ const j=await r.json();return (j.files||[])[0]||null;
+}
+async function download(id){const r=await api(`${DRIVE}/files/${id}?alt=media`);return r.json()}
+async function upload(id,doc){
+ const body=JSON.stringify(doc);
+ if(id){await api(`${UPLOAD}/files/${id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});return id}
+ const bd='bone'+Math.random().toString(36).slice(2);
+ const mp=`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:SYNC_FILE,parents:['appDataFolder']})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`;
+ const r=await api(`${UPLOAD}/files?uploadType=multipart&fields=id`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp});
+ return (await r.json()).id;
+}
+async function runSync(why){
+ if(!META.sub||!clientId())return;
+ if(SY.busy){SY.again=true;return}
+ SY.busy=true;clearTimeout(SY.timer);
+ try{
+  setSt('syncing','동기화 중…');
+  const f=await findFile(),remote=f?await download(f.id):null;
+  const local=prog(),h0=JSON.stringify(local);
+  const localChanged=META.base===undefined?!isEmpty(local):h0!==META.base;
+  const remoteChanged=!!remote&&remote.savedAt!==META.remoteAt;
+  let final=local,doUp=false,note='';
+  if(remote&&remoteChanged&&localChanged){final=mergeProg(local,remote.data||{wrong:{},star:{},miss:{},off:{}});doUp=true;note='로컬과 Drive 변경을 병합'}
+  else if(remote&&remoteChanged){final=remote.data;note='Drive의 최신 기록을 가져옴'}
+  else if(!remote||localChanged){doUp=true;note=remote?'로컬 변경을 Drive에 저장':'Drive에 처음 저장'}
+  else note='변경 없음';
+  if(JSON.stringify(final)!==h0){if(JSON.stringify(prog())!==h0){SY.again=true}else applyProg(final)}
+  if(doUp){
+   const doc={schema:'bone-ttaengsi-sync-v1',savedAt:new Date().toISOString(),data:final};
+   await upload(f&&f.id,doc);META.remoteAt=doc.savedAt;
+  }else if(remote)META.remoteAt=remote.savedAt;
+  META.base=JSON.stringify(final);META.last=Date.now();saveMeta();
+  slog(`${why}: ${note}`);setSt('idle',note);
+ }catch(e){
+  const auth=e instanceof AuthErr;setSt(auth?'auth':'error',e.message||String(e));slog('실패: '+(e.message||e));
+  if(!auth&&navigator.onLine!==false)SY.timer=setTimeout(()=>runSync('retry'),60000);
+ }finally{SY.busy=false;if(SY.again){SY.again=false;setTimeout(()=>runSync('queued'),500)}}
+}
+function startPoll(){if(SY.poll)clearInterval(SY.poll);SY.poll=setInterval(()=>{if(document.visibilityState==='visible')runSync('poll')},5*60*1000)}
+/* local change hook (called from save()) */
+window.__boneDirty=()=>{
+ if(!META.sub||SY.status==='off'||SY.status==='auth')return;
+ if(progHash()===META.base)return;
+ clearTimeout(SY.timer);SY.timer=setTimeout(()=>runSync('change'),4000);
+};
+document.addEventListener('visibilitychange',()=>{if(!META.sub||SY.status==='off'||SY.status==='auth')return;if(document.visibilityState==='hidden'){if(progHash()!==META.base)runSync('hide')}else runSync('focus')});
+window.addEventListener('online',()=>{if(META.sub&&SY.status!=='off'&&SY.status!=='auth')runSync('online')});
+/* panel wiring */
+$('syncBtn').onclick=()=>{$('sdlg').classList.add('show');paintSync()};
+$('sClose').onclick=()=>$('sdlg').classList.remove('show');
+$('sBody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='sIn')signIn();else if(t.id==='sNow')runSync('manual');else if(t.id==='sOut')signOut();
+ else if(t.id==='sCidSave'){const v=($('sCid').value||'').trim();if(/\.apps\.googleusercontent\.com$/.test(v)){try{localStorage.setItem(CID_KEY,v)}catch(x){}SY.client=null;paintSync()}else alert('Client ID 형식이 올바르지 않습니다 (…apps.googleusercontent.com).')}
+ else if(t.id==='sCidClear'){try{localStorage.removeItem(CID_KEY)}catch(x){}SY.client=null;paintSync()}});
+(async()=>{ /* resume previous session silently */
+ setSt('off','');
+ if(!clientId()||!META.sub){paintSync();return}
+ setSt('syncing','이전 로그인 복원 중…');
+ try{if(!(await initGis()))throw new AuthErr('Google 로그인 스크립트를 불러오지 못했습니다.');await reqToken('none');slog('로그인 복원: '+META.email);await runSync('resume');startPoll()}
+ catch(e){setSt('auth','자동 로그인이 되지 않았습니다. ‘Google로 로그인’을 눌러주세요.')}
+})();
+
+/* ---------- load ---------- */
+$('timerOn').checked=S.timer;applyMs();$('showOthers').checked=S.others;$('countSel').value=S.count;modeUI();
+SECS.forEach(s=>{$('secSel').insertAdjacentHTML('beforeend',`<option value="${s}">${s} (${SECKO[s]})</option>`);$('bSec').insertAdjacentHTML('beforeend',`<option value="${s}">${s}</option>`)});
+$('qnum').textContent='문제를 불러오는 중…';
+fetch('data.json').then(r=>r.json()).then(d=>{
+ CARDS=d;CARDS.forEach(c=>{QMAP[c.id]=c;c.marks.forEach((m,i)=>Q.push({id:c.id+'#'+i,card:c.id,idx:i,a:m.a,acc:m.acc,ko:m.ko,cl:m.cl,sec:c.sec}))});
+ snapOrig();applyOv();
+ $('secSel').value=S.sec;
+ $('sQ').textContent=Q.length;$('sI').textContent=CARDS.length;$('sS').textContent=SECS.length;$('sU').textContent=new Set(Q.map(q=>q.a)).size;
+ $('bankPill').textContent=`Bank ${pool().length}`;
+ newTest();
+}).catch(()=>{$('qnum').textContent='문제 데이터를 불러오지 못했습니다. 새로고침해 주세요.'});
+}
+</script>
+</body>
+</html>
